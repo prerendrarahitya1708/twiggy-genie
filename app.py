@@ -124,8 +124,9 @@ async def chat(t,msg):
     async with httpx.AsyncClient(timeout=60) as h:
         for _ in range(8):
             res=await h.post(os.getenv("LLM_URL","https://api.groq.com/openai/v1/chat/completions"),headers={"Authorization":"Bearer "+os.environ["LLM_KEY"]},
-              json={"model":os.getenv("LLM_MODEL","llama-3.3-70b-versatile"),"messages":[{"role":"system","content":SYS+ctx}]+hist,"tools":SPEC,"temperature":0})
-            res.raise_for_status();j=res.json();tokens+=j.get("usage",{}).get("total_tokens",0);m=j["choices"][0]["message"]
+              json={"model":"openai/gpt-oss-120b","messages":[{"role":"system","content":SYS+ctx}]+hist,"tools":SPEC,"temperature":0})
+            if res.is_error: raise ValueError(f"LLM error {res.status_code}: {res.text[:300]}")
+            j=res.json();tokens+=j.get("usage",{}).get("total_tokens",0);m=j["choices"][0]["message"]
             if not m.get("tool_calls"): reply=m.get("content") or reply;break
             hist.append({"role":"assistant","content":m.get("content") or "","tool_calls":m["tool_calls"]})
             for c in m["tool_calls"]:
