@@ -1,0 +1,12 @@
+<!doctype html><meta name=viewport content="width=device-width"><title>Twiggy Genie</title>
+<style>body{font:15px sans-serif;max-width:700px;margin:auto;padding:12px}input,select,button{padding:8px;margin:3px}pre{white-space:pre-wrap;background:#8881;padding:8px}</style>
+<h2>Twiggy Genie</h2><div id=auth><input id=email placeholder=email><input id=password type=password placeholder="password (6+)"><br>
+<select id=diet><option>veg<option>jain<option>eggetarian<option>nonveg</select><select id=city><option>Bengaluru<option>Mumbai<option>Delhi<option>Hyderabad<option>Chennai<option>Pune</select>
+<input id=allergens placeholder="allergens, comma separated"><input id=budget type=number value=500><input id=address placeholder=address><br><button onclick="go('signup')">Sign up</button><button onclick="go('login')">Log in</button></div>
+<div id=log></div><pre id=cart>Cart empty</pre><input id=msg style=width:70% placeholder="order something spicy under 300"><button onclick=send()>Send</button>
+<script>
+let T='';const $=i=>document.getElementById(i),show=s=>{const p=document.createElement('pre');p.textContent=s;$('log').append(p)}
+async function post(u,b){const r=await fetch(u,{method:'POST',headers:{Authorization:'Bearer '+T},body:JSON.stringify(b)});return r.json().catch(()=>({error:'server error '+r.status}))}
+async function go(k){const r=await post('/api/'+k,{email:email.value,password:password.value,diet:diet.value,city:city.value,address:address.value,budget:+budget.value,allergens:allergens.value.split(',').map(s=>s.trim()).filter(Boolean)});if(r.token){T=r.token;$('auth').hidden=true;show('Ready. MCP token: '+T)}else show(r.error)}
+async function send(){const m=msg.value;msg.value='';show('You: '+m);const r=await post('/api/chat',{message:m});if(r.error)return show(r.error);r.trace.forEach(t=>show('🔧 '+t.tool+' '+JSON.stringify(t.args)+(t.ok?' ✓':' ✗')));show('Genie: '+r.reply);$('cart').textContent=r.cart.items.map(i=>i.qty+' × '+i.name+' ₹'+i.price).join('\n')+'\nTotal ₹'+r.cart.total}
+</script>
